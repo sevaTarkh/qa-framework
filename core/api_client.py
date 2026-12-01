@@ -50,8 +50,8 @@ class APIClient:
             )
         return response
 
-    def get(self, endpoint: str, headers: dict | None = None):
-        return self._request(method="GET", endpoint=endpoint, headers=headers)
+    def get(self, endpoint: str, headers: dict | None = None, params=None):
+        return self._request(method="GET", endpoint=endpoint, headers=headers, params=params)
 
     def post(self, endpoint: str, payload, headers: dict | None = None):
         return self._request(method="POST", endpoint=endpoint, json=payload, headers=headers)
