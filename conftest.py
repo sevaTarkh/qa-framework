@@ -7,7 +7,7 @@ from core.api_client import APIClient
 from services.posts_service import PostsService
 from db.database import Database
 from services.users_services import UsersServices
-
+from factories.users import create_user
 
 def pytest_addoption(parser):
     parser.addoption(
@@ -18,17 +18,17 @@ def pytest_addoption(parser):
     )
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture(scope="session")
 def settings():
     return Settings()
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def env_name(request):
     return request.config.getoption("--env")
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def api_client(settings, env_name):
     config = settings.get_config(env_name)
     client = APIClient(base_url=config["base_url"], timeout=config["timeout"])
@@ -41,7 +41,7 @@ def posts_service(api_client):
     return PostsService(api_client)
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def users_service(api_client):
     return UsersServices(api_client)
 
@@ -61,3 +61,15 @@ def admin_token(users_service, settings):
     )
     assert response.status_code == 200
     return response.json()["token"]
+
+
+@pytest.fixture(scope="session")
+def registered_user(users_service, admin_token):
+    user = create_user()
+    response = users_service.register(payload=user)
+    body = response.json()
+    assert response.status_code == 201
+
+    yield {'id': body['id'], 'email': body['email'], 'password': user['password']}
+
+    users_service.delete_user(user_id=body['id'], token=admin_token)
