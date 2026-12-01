@@ -50,11 +50,17 @@ class APIClient:
             )
         return response
 
-    def get(self, endpoint: str):
-        return self._request(method="GET", endpoint=endpoint)
+    def get(self, endpoint: str, headers: dict | None = None):
+        return self._request(method="GET", endpoint=endpoint, headers=headers)
 
-    def post(self, endpoint: str, payload):
-        return self._request(method="POST", endpoint=endpoint, json=payload)
+    def post(self, endpoint: str, payload, headers: dict | None = None):
+        return self._request(method="POST", endpoint=endpoint, json=payload, headers=headers)
+
+    def delete(self, endpoint: str, headers: dict | None = None):
+        return self._request(method="DELETE", endpoint=endpoint, headers=headers)
+
+    def patch(self, endpoint: str, payload, headers: dict | None = None):
+        return self._request(method="PATCH", endpoint=endpoint, json=payload, headers=headers)
 
     def close(self):
         self.session.close()
