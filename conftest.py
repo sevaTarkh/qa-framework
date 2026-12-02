@@ -73,3 +73,13 @@ def registered_user(users_service, admin_token):
     yield {'id': body['id'], 'email': body['email'], 'password': user['password']}
 
     users_service.delete_user(user_id=body['id'], token=admin_token)
+
+@pytest.fixture
+def new_user(users_service, db_connection, admin_token):
+    user = create_user()          # только данные, в сервисе пользователя ещё нет
+    yield user                    # тест получает данные и сам регистрирует
+
+    # после теста: если пользователь появился, находим его и удаляем
+    row = db_connection.fetch_one("SELECT id FROM users WHERE email = ?", (user["email"],))
+    if row is not None:
+        users_service.delete_user(user_id=row["id"], token=admin_token)
