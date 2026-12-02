@@ -63,7 +63,7 @@ def admin_token(users_service, settings):
     return response.json()["token"]
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def registered_user(users_service, admin_token):
     user = create_user()
     response = users_service.register(payload=user)

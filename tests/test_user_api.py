@@ -19,8 +19,10 @@ class TestUserApi:
         assert row is not None
         assert row["role"] == "user"
         assert row["is_active"] == 1
+        assert row["id"] == response.json()["id"]
 
     def test_login_user(self, users_service, registered_user):
         user = registered_user
         response = users_service.login(payload={"email": user['email'], "password": user['password']})
         assert response.status_code == 200
+        assert response.json().get('token') is not None
