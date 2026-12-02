@@ -10,7 +10,8 @@ class Settings:
                 "db_path": "C:/Users/tarkh/PycharmProjects/demo-service/data/app.db",
                 "timeout": 10,
                 "admin_email": "admin@example.com",
-                "admin_password": "Admin12345"
+                "admin_password": "Admin12345",
+                "trust_env": False
             }
         }
 

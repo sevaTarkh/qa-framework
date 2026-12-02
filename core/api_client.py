@@ -9,10 +9,11 @@ logger = logging.getLogger(__name__)
 
 
 class APIClient:
-    def __init__(self, base_url: str, timeout: int = 5):
+    def __init__(self, base_url: str, timeout: int = 5, trust_env: bool = True):
         self.base_url = base_url.rstrip('/')
         self.timeout = timeout
         self.session = requests.Session()
+        self.session.trust_env = trust_env
 
     def _build_url(self, endpoint: str):
         if not endpoint.startswith('/'):

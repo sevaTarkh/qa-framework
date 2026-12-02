@@ -1,5 +1,3 @@
-import os
-os.environ.setdefault("NO_PROXY", "127.0.0.1,localhost")
 
 import pytest
 from config.settings import Settings
@@ -12,7 +10,7 @@ from factories.users import create_user
 def pytest_addoption(parser):
     parser.addoption(
         "--env",
-        default="local",
+        default="demo",
         help="Какое окружение использовать: dev/stage/demo",
         choices=list(Settings().config)
     )
@@ -31,7 +29,7 @@ def env_name(request):
 @pytest.fixture(scope="session")
 def api_client(settings, env_name):
     config = settings.get_config(env_name)
-    client = APIClient(base_url=config["base_url"], timeout=config["timeout"])
+    client = APIClient(base_url=config["base_url"], timeout=config["timeout"], trust_env=config.get("trust_env", True))
     yield client
     client.close()
 
