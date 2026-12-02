@@ -9,10 +9,11 @@ logger = logging.getLogger(__name__)
 
 
 class APIClient:
-    def __init__(self, base_url: str, timeout: int = 5):
+    def __init__(self, base_url: str, timeout: int = 5, trust_env: bool = True):
         self.base_url = base_url.rstrip('/')
         self.timeout = timeout
         self.session = requests.Session()
+        self.session.trust_env = trust_env
 
     def _build_url(self, endpoint: str):
         if not endpoint.startswith('/'):
@@ -50,11 +51,17 @@ class APIClient:
             )
         return response
 
-    def get(self, endpoint: str):
-        return self._request(method="GET", endpoint=endpoint)
+    def get(self, endpoint: str, headers: dict | None = None, params=None):
+        return self._request(method="GET", endpoint=endpoint, headers=headers, params=params)
 
-    def post(self, endpoint: str, payload):
-        return self._request(method="POST", endpoint=endpoint, json=payload)
+    def post(self, endpoint: str, payload, headers: dict | None = None):
+        return self._request(method="POST", endpoint=endpoint, json=payload, headers=headers)
+
+    def delete(self, endpoint: str, headers: dict | None = None):
+        return self._request(method="DELETE", endpoint=endpoint, headers=headers)
+
+    def patch(self, endpoint: str, payload, headers: dict | None = None):
+        return self._request(method="PATCH", endpoint=endpoint, json=payload, headers=headers)
 
     def close(self):
         self.session.close()
